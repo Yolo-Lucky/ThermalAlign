@@ -1,0 +1,81 @@
+_BASE_: config.yaml
+DATASETS:
+  TRAIN: ("cs_mm_train_seen7",)
+  TEST:  ("deliver_fog_train_mmseg",) #"deliver_fog_train_mmseg","deliver_sun_train_mmseg","deliver_rain_train_mmseg","deliver_cloud_train_mmseg","deliver_night_train_mmseg","nyudepthv2_train_rgbd"
+MODEL:
+  META_ARCHITECTURE: "CATSeg"
+  PIXEL_MEAN: [123.675, 116.280, 103.530]
+  PIXEL_STD: [58.395, 57.120, 57.375]
+  MULTIMODAL:
+    ENABLED: True
+    DINO_EMBED_DIM: 768
+    GEO_DIM: 32
+    AGGREGATOR_DIM: 32
+    MODALITY_VOCAB: ["event"]
+    DINO_NAME: "dinov2_vitb14_reg"
+
+    USE_NIR_PROMPT: False
+    USE_MODAL_X_FUSION: True
+    X_FUSION_LAYERS: (3, 6, 9, 11)
+    X_FUSION_DIM: 0
+    X_FUSION_DROP: 0.0
+    X_FUSION_INIT_GAMMA: 0.0
+    X_IS_SINGLE_CHANNEL: False
+    # RWKV 聚合器中的两条独立注入开关（与 USE_NIR_PROMPT 解耦）
+    ENABLE_MM_X_INJECT: False  # mm_prior -> x 分支（x = x + mm）
+    ENABLE_MM_SR_INJECT: True # mm_prior -> sr 门控（sr_bias）
+    NIR_MODALITY_KEY: "event"
+    # USE_NIR_PROMPT=False 时该参数不会生效，保留仅为回退使用。
+    # NIR_PROMPT_CKPT: "/home/dwp/code/CLIPSelf-main/logs/clipself_coco_6_save6_test1_eva_vitb16_12layers-nir-2/checkpoints/nir_prompter_epoch_6.pt"
+    DIAG: #开启验证nir参与加载与否
+      ENABLED: False
+      PERIOD: 20
+  SEM_SEG_HEAD:
+    NAME: "CATSegHead"
+    IGNORE_VALUE: 255
+    NUM_CLASSES: 19
+    TRAIN_CLASS_JSON: "datasets/cityscapes_seen_7.json"
+    TEST_CLASS_JSON:  "datasets/DELIVER_22.json"
+    CLIP_PRETRAINED: "EVA02-CLIP-B-16"
+    PROMPT_DEPTH: 0
+    PROMPT_LENGTH: 0
+    APPEARANCE_GUIDANCE_DIM: 512
+    APPEARANCE_GUIDANCE_PROJ_DIM: 128
+    DECODER_DIMS: [ 64, 32 ]
+    DECODER_GUIDANCE_DIMS: [ 256, 128 ]
+    DECODER_GUIDANCE_PROJ_DIMS: [ 32, 16 ]
+    RWKV_NUM_LAYERS: 1
+    RWKV_DEPTH: 1
+    HIDDEN_DIMS: 128
+    FEATURE_RESOLUTION: [ 28, 28 ]
+    CLIP_FINETUNE: "vision_plus"
+    CACHE_DIR: "/home/dwp/code/DeCLIP-main/logs/coco_rgb+nir_3_6_9_11-12epoch/checkpoints/epoch_12.pt"
+    ENABLE_HIGH_RES: False
+  PROMPT_ENSEMBLE_TYPE: "multi_domain"
+INPUT:
+  MIN_SIZE_TRAIN: (448, 512)
+  MIN_SIZE_TRAIN_SAMPLING: "choice"
+  MAX_SIZE_TRAIN: 1024
+  MIN_SIZE_TEST: 448
+  MAX_SIZE_TEST: 1024
+  CROP:
+    ENABLED: True
+    TYPE: "absolute"
+    SIZE: (448, 448)
+  SIZE_DIVISIBILITY: 32
+  FORMAT: "RGB"
+  DATASET_MAPPER_NAME: "multi_modal_mask_former_semantic"
+SOLVER:
+  IMS_PER_BATCH: 4
+  LR_SCHEDULER_NAME: "WarmupCosineLR"
+  BASE_LR: 0.0002
+  MAX_ITER: 20000
+  BACKBONE_MULTIPLIER: 0.0
+  CLIP_MULTIPLIER: 0.01
+  CHECKPOINT_PERIOD: 10000
+TEST:
+  EVAL_PERIOD: 5000
+  SLIDING_WINDOW: True
+  SW_KERNEL: 448
+  SW_OVERLAP: 0.333
+  SW_OUT_RES: [448, 640]

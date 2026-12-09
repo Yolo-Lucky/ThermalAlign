@@ -1,0 +1,26 @@
+
+[
+    "asphalt", 
+    "gravel", 
+    "soil",  
+    "sand", 
+    "bush",  
+    "forest",  
+    "low_grass",  
+    "high_grass",  
+    "misc_vegetation", 
+    "tree_crown", 
+    "tree_trunk",  
+    "building", 
+    "fence",  
+    "wall",  
+    "car",  
+    "bus",  
+    "sky", 
+    "misc_object", 
+    "pole",  
+    "traffic_sign", 
+    "person", 
+    "animal", 
+    "ego_vehicle"  
+]
